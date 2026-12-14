@@ -1,0 +1,176 @@
+1
+00:00:00,700 --> 00:00:04,284
+Imagine one search box over a million company documents.
+
+2
+00:00:04,284 --> 00:00:07,868
+The catch is that nobody is allowed to read all of them.
+
+3
+00:00:09,266 --> 00:00:11,912
+Ana works in payroll. Ben is an engineer.
+
+4
+00:00:12,292 --> 00:00:15,982
+They type the same question, but they should not see the same answers.
+
+5
+00:00:16,362 --> 00:00:19,377
+Getting this wrong has two faces. One is a leak:
+
+6
+00:00:19,377 --> 00:00:20,885
+Ben reads a salary file.
+
+7
+00:00:21,265 --> 00:00:23,974
+The other is quieter. Ben gets an empty page,
+
+8
+00:00:23,974 --> 00:00:27,345
+even though good documents he can read were right there.
+
+9
+00:00:28,733 --> 00:00:30,875
+Here is how search by meaning works.
+
+10
+00:00:30,875 --> 00:00:35,218
+Every document becomes a point, and similar documents sit close together.
+
+11
+00:00:35,598 --> 00:00:39,524
+A question becomes a point too. The answers are its nearest neighbors.
+
+12
+00:00:39,904 --> 00:00:44,000
+Now add permissions. Only the purple points are ones Ben may read.
+
+13
+00:00:45,400 --> 00:00:48,670
+Most systems do the easy thing. Find the ten nearest,
+
+14
+00:00:48,670 --> 00:00:51,138
+then throw away the ones Ben can't read.
+
+15
+00:00:51,518 --> 00:00:53,921
+When people can read almost everything,
+
+16
+00:00:53,921 --> 00:00:57,495
+that works. But if Ben can read one document in a hundred,
+
+17
+00:00:57,495 --> 00:01:00,884
+this finds only 9 percent of the answers he should get.
+
+18
+00:01:01,264 --> 00:01:04,570
+The search stopped too early. His documents were further out.
+
+19
+00:01:05,966 --> 00:01:08,980
+We tried two better ways. The first one is a list.
+
+20
+00:01:08,980 --> 00:01:11,692
+Each group keeps a list of its own documents,
+
+21
+00:01:11,692 --> 00:01:13,198
+so we look only at those.
+
+22
+00:01:13,578 --> 00:01:15,593
+That is perfect when the list is short,
+
+23
+00:01:15,593 --> 00:01:16,885
+and slow when it is long.
+
+24
+00:01:17,265 --> 00:01:19,583
+The second one is a walk. Start anywhere,
+
+25
+00:01:19,583 --> 00:01:22,411
+hop from neighbor to neighbor toward the question,
+
+26
+00:01:22,411 --> 00:01:24,390
+and check permission at every step.
+
+27
+00:01:24,770 --> 00:01:26,817
+That is fast when most doors are open,
+
+28
+00:01:26,817 --> 00:01:29,186
+and slow when nearly all of them are closed.
+
+29
+00:01:30,600 --> 00:01:34,763
+So which one should run? We count how many documents this person can read,
+
+30
+00:01:34,763 --> 00:01:36,338
+which takes a few additions.
+
+31
+00:01:36,718 --> 00:01:38,791
+Below a certain number, read the list.
+
+32
+00:01:38,791 --> 00:01:40,046
+Above it, walk the map.
+
+33
+00:01:40,426 --> 00:01:42,540
+A simple formula gives that number,
+
+34
+00:01:42,540 --> 00:01:44,714
+and it held at every size we tested.
+
+35
+00:01:46,100 --> 00:01:48,630
+Back to Ben, who can read one percent.
+
+36
+00:01:48,630 --> 00:01:51,027
+Instead of 9 percent of his answers,
+
+37
+00:01:51,027 --> 00:01:54,889
+he now gets 99 percent, in under a thousandth of a second.
+
+38
+00:01:55,269 --> 00:01:58,350
+Then we stressed it. A hundred thousand users,
+
+39
+00:01:58,350 --> 00:02:01,564
+one minute, access being removed the whole time.
+
+40
+00:02:01,564 --> 00:02:03,440
+3.8 million results checked.
+
+41
+00:02:03,820 --> 00:02:05,206
+Leaks found: zero.
+
+42
+00:02:06,600 --> 00:02:10,009
+So the lesson is simple. Check permission while you search,
+
+43
+00:02:10,009 --> 00:02:13,187
+not after. In part two, we'll look at how it was built,
+
+44
+00:02:13,187 --> 00:02:15,325
+and how it fits in a laptop's memory.
+

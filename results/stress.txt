@@ -1,0 +1,18 @@
+built 1000000 in 12.7s  int8 384MB  1-bit 48MB  graph 134MB  (float32 would be 1536MB)
+{
+  "directory_mb": 13.6,
+  "leaks": 0,
+  "n": 1000000,
+  "p50_ms": 1.7993955000000001,
+  "p999_ms": 11.059102959000354,
+  "p99_ms": 7.295375340000009,
+  "peak_rss_mb": 2388.656128,
+  "qps": 6352.066666666667,
+  "results_checked": 3811240,
+  "revocations": 29254,
+  "searches": 381124,
+  "seconds": 60,
+  "stale_results": 0,
+  "threads": 14,
+  "users": 100000
+}

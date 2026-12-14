@@ -1,0 +1,212 @@
+1
+00:00:00,700 --> 00:00:05,103
+In part one, we searched a million documents and showed each person only
+
+2
+00:00:05,103 --> 00:00:08,038
+what they can read. Here is how it works inside.
+
+3
+00:00:09,433 --> 00:00:13,272
+Start with memory. Each document is a list of three hundred and
+
+4
+00:00:13,272 --> 00:00:15,831
+eighty-four numbers. Stored the usual way,
+
+5
+00:00:15,831 --> 00:00:18,756
+a million of them need one and a half gigabytes.
+
+6
+00:00:19,136 --> 00:00:22,459
+We store each number in one byte instead of four.
+
+7
+00:00:22,459 --> 00:00:27,409
+That alone saves three quarters. The map of neighbors adds 134 megabytes,
+
+8
+00:00:27,409 --> 00:00:30,122
+and all the permissions add only twenty.
+
+9
+00:00:30,502 --> 00:00:33,095
+The saving comes from the smaller numbers,
+
+10
+00:00:33,095 --> 00:00:37,602
+not from the language. The same trick in a C plus plus library gets close
+
+11
+00:00:37,602 --> 00:00:38,652
+to the same size.
+
+12
+00:00:40,066 --> 00:00:42,912
+Next, permissions. A person is a set of groups:
+
+13
+00:00:42,912 --> 00:00:47,575
+a thousand on-off switches, which is only one hundred and twenty-eight bytes.
+
+14
+00:00:47,955 --> 00:00:50,704
+A document lists the groups that may read it,
+
+15
+00:00:50,704 --> 00:00:54,673
+and the groups that may not. One small function compares the two,
+
+16
+00:00:54,673 --> 00:00:55,955
+and deny always wins.
+
+17
+00:00:56,336 --> 00:00:59,127
+Every result passes through that one function.
+
+18
+00:00:59,127 --> 00:01:03,376
+If someone loses access, their very next search uses the new switches.
+
+19
+00:01:04,766 --> 00:01:08,114
+Now the choice between reading the list and walking the map.
+
+20
+00:01:08,114 --> 00:01:10,569
+Reading a list costs one check per document.
+
+21
+00:01:10,949 --> 00:01:14,960
+Walking has to visit more and more closed doors as access shrinks,
+
+22
+00:01:14,960 --> 00:01:17,392
+so its cost goes up as access goes down.
+
+23
+00:01:17,771 --> 00:01:20,975
+Set the two costs equal, and you get a square root rule.
+
+24
+00:01:20,975 --> 00:01:24,521
+Twelve, times the search width, times the number of documents,
+
+25
+00:01:24,521 --> 00:01:25,665
+under a square root.
+
+26
+00:01:26,045 --> 00:01:30,346
+We measured that constant at four library sizes and three search widths.
+
+27
+00:01:30,346 --> 00:01:32,914
+It stayed between about twelve and fifteen.
+
+28
+00:01:34,300 --> 00:01:37,650
+This is the quality of the answers as access shrinks.
+
+29
+00:01:37,650 --> 00:01:40,306
+The gray line is find first, filter later.
+
+30
+00:01:40,306 --> 00:01:41,254
+It falls apart.
+
+31
+00:01:41,634 --> 00:01:44,054
+The purple line is ours. It stays flat,
+
+32
+00:01:44,054 --> 00:01:48,211
+because it never stops until it has enough documents the person can
+
+33
+00:01:48,211 --> 00:01:49,080
+actually read.
+
+34
+00:01:49,460 --> 00:01:53,130
+The price is time. The worst case is right at the switch point,
+
+35
+00:01:53,130 --> 00:01:54,878
+a few thousandths of a second.
+
+36
+00:01:56,266 --> 00:01:59,818
+How does it compare with FAISS, the library many people use?
+
+37
+00:01:59,818 --> 00:02:02,838
+We gave FAISS the same data, and even a head start:
+
+38
+00:02:02,838 --> 00:02:06,271
+we did not count the time to prepare its permission lists.
+
+39
+00:02:06,652 --> 00:02:10,402
+For someone who can read one document in a thousand,
+
+40
+00:02:10,402 --> 00:02:13,863
+its wide search finds 53 percent of the answers.
+
+41
+00:02:13,863 --> 00:02:16,316
+Ours finds 99, and is much faster.
+
+42
+00:02:16,696 --> 00:02:19,455
+For someone who can read a fifth of everything,
+
+43
+00:02:19,455 --> 00:02:24,269
+the two are about equally good. So the gain is for people whose access is limited.
+
+44
+00:02:25,666 --> 00:02:27,870
+Finally, what happens when it grows?
+
+45
+00:02:27,870 --> 00:02:30,871
+The worst-case time follows the same square root,
+
+46
+00:02:30,871 --> 00:02:35,096
+so a library one hundred times bigger is only about ten times slower.
+
+47
+00:02:35,476 --> 00:02:39,081
+That is a projection, not a test. We measured up to one million.
+
+48
+00:02:39,461 --> 00:02:43,249
+On this laptop, it answered 6,400 searches a second,
+
+49
+00:02:43,249 --> 00:02:46,091
+while we kept removing people's access.
+
+50
+00:02:46,091 --> 00:02:47,184
+Nothing leaked.
+
+51
+00:02:48,600 --> 00:02:51,733
+Count what a person can read, choose how to search,
+
+52
+00:02:51,733 --> 00:02:54,559
+and let one small function guard every result.
+
+53
+00:02:54,559 --> 00:02:57,816
+The paper and all the code are in the project folder.
+

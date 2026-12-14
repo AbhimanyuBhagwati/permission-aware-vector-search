@@ -1,0 +1,12 @@
+n   125000 ef   50 crossover 7.63% slope 1.80 c 14.5 latency there 0.38ms
+n   125000 ef  100 crossover 10.79% slope 1.78 c 14.6 latency there 0.50ms
+n   125000 ef  200 crossover 14.91% slope 1.76 c 13.9 latency there 0.74ms
+n   250000 ef   50 crossover 5.14% slope 1.83 c 13.2 latency there 0.72ms
+n   250000 ef  100 crossover 7.09% slope 1.84 c 12.6 latency there 1.04ms
+n   250000 ef  200 crossover 9.91% slope 1.82 c 12.3 latency there 1.46ms
+n   500000 ef   50 crossover 3.59% slope 1.86 c 12.9 latency there 1.14ms
+n   500000 ef  100 crossover 4.97% slope 1.85 c 12.4 latency there 1.59ms
+n   500000 ef  200 crossover 6.91% slope 1.85 c 11.9 latency there 2.28ms
+n  1000000 ef   50 crossover 2.57% slope 1.85 c 13.3 latency there 1.81ms
+n  1000000 ef  100 crossover 3.57% slope 1.84 c 12.7 latency there 2.32ms
+n  1000000 ef  200 crossover 4.92% slope 1.85 c 12.1 latency there 3.18ms

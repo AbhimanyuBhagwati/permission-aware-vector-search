@@ -1,0 +1,42 @@
+faiss HNSW float32 {'build_s': 70.88752889633179, 'index_mb': 1680.258362}
+{'system': 'faiss HNSW float32 ef100', 'target': 0.0001, 'selectivity': 0.0001, 'recall': 0.015, 'short': 1.0, 'p50_ms': 0.2921, 'p99_ms': 0.4365}
+{'system': 'faiss HNSW float32 ef100', 'target': 0.001, 'selectivity': 0.001, 'recall': 0.118, 'short': 1.0, 'p50_ms': 0.2786, 'p99_ms': 0.3932}
+{'system': 'faiss HNSW float32 ef100', 'target': 0.01, 'selectivity': 0.0097, 'recall': 0.491, 'short': 0.12, 'p50_ms': 0.2626, 'p99_ms': 0.3536}
+{'system': 'faiss HNSW float32 ef100', 'target': 0.05, 'selectivity': 0.0452, 'recall': 0.77, 'short': 0.0, 'p50_ms': 0.2871, 'p99_ms': 0.4282}
+{'system': 'faiss HNSW float32 ef100', 'target': 0.1, 'selectivity': 0.085, 'recall': 0.873, 'short': 0.0, 'p50_ms': 0.2584, 'p99_ms': 0.3889}
+{'system': 'faiss HNSW float32 ef100', 'target': 0.25, 'selectivity': 0.1938, 'recall': 0.91, 'short': 0.0, 'p50_ms': 0.2179, 'p99_ms': 0.3078}
+{'system': 'faiss HNSW float32 ef100', 'target': 0.5, 'selectivity': 0.3568, 'recall': 0.945, 'short': 0.0, 'p50_ms': 0.229, 'p99_ms': 0.3311}
+{'system': 'faiss HNSW float32 ef100', 'target': 1.0, 'selectivity': 0.9901, 'recall': 0.948, 'short': 0.0, 'p50_ms': 0.2459, 'p99_ms': 0.3351}
+{'system': 'faiss HNSW float32 ef1000', 'target': 0.0001, 'selectivity': 0.0001, 'recall': 0.092, 'short': 1.0, 'p50_ms': 2.4204, 'p99_ms': 3.4791}
+{'system': 'faiss HNSW float32 ef1000', 'target': 0.001, 'selectivity': 0.001, 'recall': 0.539, 'short': 0.32, 'p50_ms': 2.4195, 'p99_ms': 3.5574}
+{'system': 'faiss HNSW float32 ef1000', 'target': 0.01, 'selectivity': 0.0097, 'recall': 0.93, 'short': 0.0, 'p50_ms': 2.383, 'p99_ms': 3.2336}
+{'system': 'faiss HNSW float32 ef1000', 'target': 0.05, 'selectivity': 0.0452, 'recall': 0.981, 'short': 0.0, 'p50_ms': 2.4105, 'p99_ms': 3.3585}
+{'system': 'faiss HNSW float32 ef1000', 'target': 0.1, 'selectivity': 0.085, 'recall': 0.99, 'short': 0.0, 'p50_ms': 2.4435, 'p99_ms': 3.3256}
+{'system': 'faiss HNSW float32 ef1000', 'target': 0.25, 'selectivity': 0.1938, 'recall': 0.995, 'short': 0.0, 'p50_ms': 2.4173, 'p99_ms': 3.326}
+{'system': 'faiss HNSW float32 ef1000', 'target': 0.5, 'selectivity': 0.3568, 'recall': 0.998, 'short': 0.0, 'p50_ms': 2.408, 'p99_ms': 3.4086}
+{'system': 'faiss HNSW float32 ef1000', 'target': 1.0, 'selectivity': 0.9901, 'recall': 0.998, 'short': 0.0, 'p50_ms': 2.2026, 'p99_ms': 2.7873}
+faiss HNSW int8 {'build_s': 36.43812704086304, 'index_mb': 528.26147}
+{'system': 'faiss HNSW int8 ef100', 'target': 0.0001, 'selectivity': 0.0001, 'recall': 0.017, 'short': 1.0, 'p50_ms': 0.2112, 'p99_ms': 0.3059}
+{'system': 'faiss HNSW int8 ef100', 'target': 0.001, 'selectivity': 0.001, 'recall': 0.117, 'short': 1.0, 'p50_ms': 0.1959, 'p99_ms': 0.2647}
+{'system': 'faiss HNSW int8 ef100', 'target': 0.01, 'selectivity': 0.0097, 'recall': 0.488, 'short': 0.11, 'p50_ms': 0.2018, 'p99_ms': 0.2703}
+{'system': 'faiss HNSW int8 ef100', 'target': 0.05, 'selectivity': 0.0452, 'recall': 0.765, 'short': 0.0, 'p50_ms': 0.2086, 'p99_ms': 0.2896}
+{'system': 'faiss HNSW int8 ef100', 'target': 0.1, 'selectivity': 0.085, 'recall': 0.874, 'short': 0.0, 'p50_ms': 0.2123, 'p99_ms': 0.2847}
+{'system': 'faiss HNSW int8 ef100', 'target': 0.25, 'selectivity': 0.1938, 'recall': 0.904, 'short': 0.0, 'p50_ms': 0.2089, 'p99_ms': 0.3058}
+{'system': 'faiss HNSW int8 ef100', 'target': 0.5, 'selectivity': 0.3568, 'recall': 0.937, 'short': 0.0, 'p50_ms': 0.2117, 'p99_ms': 0.297}
+{'system': 'faiss HNSW int8 ef100', 'target': 1.0, 'selectivity': 0.9901, 'recall': 0.946, 'short': 0.0, 'p50_ms': 0.2218, 'p99_ms': 0.2996}
+{'system': 'faiss HNSW int8 ef1000', 'target': 0.0001, 'selectivity': 0.0001, 'recall': 0.096, 'short': 1.0, 'p50_ms': 2.0632, 'p99_ms': 2.5969}
+{'system': 'faiss HNSW int8 ef1000', 'target': 0.001, 'selectivity': 0.001, 'recall': 0.533, 'short': 0.34, 'p50_ms': 2.0768, 'p99_ms': 2.6246}
+{'system': 'faiss HNSW int8 ef1000', 'target': 0.01, 'selectivity': 0.0097, 'recall': 0.923, 'short': 0.0, 'p50_ms': 2.0708, 'p99_ms': 2.6359}
+{'system': 'faiss HNSW int8 ef1000', 'target': 0.05, 'selectivity': 0.0452, 'recall': 0.981, 'short': 0.0, 'p50_ms': 2.0957, 'p99_ms': 2.6321}
+{'system': 'faiss HNSW int8 ef1000', 'target': 0.1, 'selectivity': 0.085, 'recall': 0.982, 'short': 0.0, 'p50_ms': 2.0941, 'p99_ms': 2.632}
+{'system': 'faiss HNSW int8 ef1000', 'target': 0.25, 'selectivity': 0.1938, 'recall': 0.99, 'short': 0.0, 'p50_ms': 2.0919, 'p99_ms': 2.6132}
+{'system': 'faiss HNSW int8 ef1000', 'target': 0.5, 'selectivity': 0.3568, 'recall': 0.994, 'short': 0.0, 'p50_ms': 2.0796, 'p99_ms': 2.6212}
+{'system': 'faiss HNSW int8 ef1000', 'target': 1.0, 'selectivity': 0.9901, 'recall': 0.993, 'short': 0.0, 'p50_ms': 2.0966, 'p99_ms': 2.7475}
+{'system': 'faiss flat float32', 'target': 0.0001, 'selectivity': 0.0001, 'recall': 1.0, 'short': 0.0, 'p50_ms': 1.0946, 'p99_ms': 1.1775}
+{'system': 'faiss flat float32', 'target': 0.001, 'selectivity': 0.001, 'recall': 1.0, 'short': 0.0, 'p50_ms': 1.268, 'p99_ms': 1.3311}
+{'system': 'faiss flat float32', 'target': 0.01, 'selectivity': 0.0097, 'recall': 1.0, 'short': 0.0, 'p50_ms': 3.2367, 'p99_ms': 4.9094}
+{'system': 'faiss flat float32', 'target': 0.05, 'selectivity': 0.0452, 'recall': 1.0, 'short': 0.0, 'p50_ms': 10.5047, 'p99_ms': 13.4489}
+{'system': 'faiss flat float32', 'target': 0.1, 'selectivity': 0.085, 'recall': 1.0, 'short': 0.0, 'p50_ms': 17.9205, 'p99_ms': 22.8747}
+{'system': 'faiss flat float32', 'target': 0.25, 'selectivity': 0.1938, 'recall': 1.0, 'short': 0.0, 'p50_ms': 32.8887, 'p99_ms': 34.1086}
+{'system': 'faiss flat float32', 'target': 0.5, 'selectivity': 0.3568, 'recall': 1.0, 'short': 0.0, 'p50_ms': 37.9662, 'p99_ms': 39.6924}
+{'system': 'faiss flat float32', 'target': 1.0, 'selectivity': 0.9901, 'recall': 1.0, 'short': 0.0, 'p50_ms': 23.5549, 'p99_ms': 25.1545}

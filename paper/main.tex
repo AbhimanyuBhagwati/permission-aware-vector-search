@@ -1,0 +1,88 @@
+\documentclass[11pt]{article}
+\usepackage{style}
+\input{numbers}\newcommand{\ef}{\ensuremath{\mathit{ef}}}
+\title{\bfseries Count, Then Choose: Vector Search That\\Respects Permissions at Every Access Level}
+\author{Abhimanyu Bhagwati}\date{\paperdate}
+\begin{document}\maketitle
+\begin{abstract}\noindent
+Company search must return only documents the person asking may read. The common design retrieves nearest neighbors first and removes forbidden ones afterwards. On one million Wikipedia passages with synthetic group permissions, we find this fails quietly: a user who may read 1\% of the corpus receives only \pfOnePc of the answers they should get, and \shortOne of their searches return fewer than ten results. We build a permission-aware index in Rust that counts how much a user can read and then picks one of two exact-permission strategies: scan the user's own documents, or walk a neighbor graph while checking access at every step. Setting the two costs equal gives a switching point of $\sqrt{c\cdot\ef\cdot n}$ readable documents. The single constant stays between \cMin and \cMax over an eightfold range of corpus sizes and a fourfold range of beam widths. The resulting index keeps recall@10 between \auMin and \auMax at every access level we tested, with a worst median latency of \auSlow\,ms on a laptop and \totalMB\,MB of index and permission data. In a one-minute stress test with 100,000 users and \revs concurrent revocations, none of \checked returned results was forbidden. Compared with FAISS at the same 8-bit precision, the gain is large below about 5\% access and absent above it.
+\end{abstract}
+
+\section{Introduction}
+Retrieval-augmented generation~\cite{lewis2020rag} puts company documents behind one search box. Not everyone may read every document, so retrieval has to enforce permissions. Two things can go wrong. The visible failure is a leak. The quieter one is a poor answer: the system finds good documents, discards them because the user may not read them, and returns little or nothing, even though other suitable documents were readable.
+
+The quiet failure comes from the order of operations. A graph index such as HNSW~\cite{malkov2016hnsw} returns a fixed number of candidates. If a user may read a fraction $p$ of the corpus and permissions are unrelated to the query, only about a fraction $p$ of the candidates survive. At $p=1\%$ a beam of 100 leaves one.
+
+This paper asks a narrow, practical question: \emph{what is the simplest index that never returns a forbidden document and keeps its recall for every user, from one who can read 0.01\% of the corpus to one who can read all of it?} We contribute:
+\begin{itemize}
+\item A measurement of how recall falls as access shrinks, for post-filtering, filtered graph walks, two-hop walks, and scans, on one million real text embeddings.
+\item A one-line planner. It needs an upper bound on the number of readable documents, which costs one addition per group the user belongs to, and one constant.
+\item A test of that constant across four corpus sizes and three beam widths.
+\item A small open implementation in Rust, with a stress test that revokes access while searches run.
+\end{itemize}
+
+\section{Related work}
+FAISS~\cite{douze2024faiss} accepts a set of allowed identifiers during a graph search and keeps only those in the result beam. ACORN~\cite{patel2024acorn} widens the walk to neighbors of neighbors, so that the subgraph of matching nodes stays connected, and falls back to a scan when few items match. PathFinder~\cite{pathfinder2025} builds extra indexes for chosen attributes. Honeybee~\cite{honeybee2025} trades memory for latency by partitioning vectors along roles. A recent vision paper~\cite{policyaware2026} argues that vector databases need policy enforcement as a first-class feature. Choosing between a scan and an index by estimated selectivity is standard in relational databases. Our planner is that idea, reduced to one measured constant for permission filters. We do not claim the individual search strategies are new.
+
+\section{System}
+\paragraph{Permissions.} A document lists the groups that may read it and, optionally, groups that may not. Deny wins, and a document with no groups is readable by nobody. A user is a set of up to 1,024 groups stored as 128 bytes. One function decides access, and every search path calls it. Permissions for one million documents take 20\,MB. They are shared by all users, so there is no per-user index. The user directory is separate: a search copies the 128-byte set once at the start, so a revocation applies to every search that begins after it.
+
+\paragraph{Vectors and graph.} Each 384-dimensional embedding is stored as 8-bit integers (\intMB\,MB), with an additional 1-bit sketch (\bitMB\,MB). The graph is an HNSW with $M=16$ and construction beam 120 (\graphMB\,MB). Distances use the ARM \code{sdot} instruction.
+
+\paragraph{Strategies.} \emph{Post-filter} runs a normal graph search with beam \ef{} and removes forbidden results. \emph{Filtered walk} visits forbidden nodes, because they may lead to readable ones, but only readable nodes occupy the beam. \emph{Two-hop walk} skips over forbidden neighbors to their neighbors, in the style of ACORN. \emph{Scan} compares the query with each readable document, found through per-group lists. \emph{Planner} picks between the scan and the filtered walk.
+
+\paragraph{Planner.} Let $r$ be the number of readable documents out of $n$. A scan costs $r$ comparisons. A filtered walk must fill a beam of \ef{} readable nodes, and only $r/n$ of the visited nodes are readable, so it costs about $c\cdot\ef\cdot n/r$ comparisons. Here $c$ absorbs graph overhead and the memory cost of random access. The two are equal at
+\begin{equation}r^{*}=\sqrt{c\cdot\ef\cdot n}.\label{eq:cross}\end{equation}
+The planner bounds $r$ by the sum of the user's group sizes. Overlapping groups make this an overestimate, which can favor the walk too early. It affects speed and never affects which documents are allowed.
+
+\section{Experimental setup}
+\paragraph{Data.} One million Wikipedia passages embedded with all-MiniLM-L6-v2~\cite{wang2020minilm,reimers2019sbert} (384 dimensions), and 1,000 held-out passages used as queries. Permissions are synthetic. There are 1,000 groups with power-law sizes, each document has one to three groups, and 1\% of documents also have a deny entry. In the \emph{independent} setting groups are assigned at random. In the \emph{correlated} setting, 70\% of assignments come from groups tied to the document's topic, as in a real company where a team owns a subject.
+
+\paragraph{Metrics.} Recall@10 is measured against an exact full-precision search over the documents that user may read. Because the index stores 8-bit vectors, even an exhaustive scan does not reach 1.0; its best recall is \scanMax. We use 300 users per access level. Latency is single-threaded.
+
+\paragraph{Hardware.} Apple M3 Max laptop, 14 CPU cores, 36\,GB of memory.
+
+\section{Results}
+\subsection{Post-filtering fails for users with little access}
+\fig{figs/sweep}{fig:sweep}{Recall and latency against the share of the corpus a user may read (independent permissions). Post-filtering is fast at every level but loses most answers below 10\% access. The planner follows whichever exact-permission strategy is cheaper.}
+\Cref{fig:sweep,tab:main} show the main result. With full access, post-filtering and the planner have the same recall (\pfAll). At 8\% access post-filtering falls to \pfEight, at 1\% to \pfOne, and at 0.1\% to \pfTenth. The planner stays between \auMin and \auMax. Raising the post-filter beam to 1,000 moves the cliff but does not remove it.
+
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{4.5pt}\input{figs/main}\caption{Recall@10 and median latency by access level, independent permissions. The number after each name is the beam width. FAISS figures exclude the time to build each user's identifier bitmap, which favors FAISS.}\label{tab:main}\end{table}
+
+The two-hop walk is a good middle choice above roughly 5\% access. Below that it loses its way: recall is \thOne at 1\% and \thTenth at 0.1\%, because the readable subgraph is no longer connected within two steps.
+
+\subsection{One constant predicts the switching point}
+\fig{figs/crossover}{fig:cross}{Left: the access level at which a filtered walk becomes cheaper than a scan. Right: latency at that point, which is the planner's worst case.}
+We measured both strategies at twelve access levels for each of four corpus sizes and three beam widths, and located the crossover on a log--log fit. \Cref{fig:cross} compares it with \cref{eq:cross} for $c=12$. The fitted constant ranges from \cMin to \cMax across all twelve settings. At one million documents and $\ef=100$, the measured crossover is \crossM and the formula gives \predM.
+
+The model is not exact. It predicts that the log of the cost ratio grows with slope 2 in $\log p$; we measure \slopeMin to \slopeMax. Large scans also cost slightly more per document because the data no longer fits in cache. We fitted $c$ on the same machine that we tested on, so another processor needs its own value. The calibration command is included.
+
+An early version of the planner used $c=22.5$, fitted once from a coarse sweep at 100,000 documents. At one million it switched too late and made users near 4\% access wait longer than needed. We found this only by testing at full size, which is why the calibration now covers several sizes.
+
+\subsection{Growth}
+At the crossover both strategies cost about $\sqrt{c\cdot\ef\cdot n}$, so the planner's worst case should grow with the square root of the corpus. The measured worst median latency rises from \worstS\,ms at 125,000 documents to \worstM\,ms at one million. \emph{Extrapolating} the square root to 100 million documents gives about \projHundred\,ms on one core. We did not test that size, and at 100 million the 8-bit vectors alone would need 38\,GB.
+
+\subsection{Correlated permissions}
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{5pt}\input{figs/corr}\caption{Correlated permissions: 70\% of group assignments follow the document's topic. Latency in ms.}\label{tab:corr}\end{table}
+When permissions follow topics, a query may land in a region the user cannot read at all. \Cref{tab:corr} shows that the two-hop walk drops to \thCorr at 1\% access. The plain filtered walk keeps its recall but has a 99th percentile of \wCorrNN\,ms at 1\% access. The planner avoids both, because at that level it scans.
+
+\subsection{Comparison with FAISS}
+\fig{figs/faiss}{fig:faiss}{The planner and FAISS 1.16 with the same 8-bit precision, the same users, and the same queries.}
+FAISS also applies the filter during the walk. Its beam counts forbidden nodes, so a fixed \ef{} covers fewer readable documents as access shrinks. At 0.1\% access FAISS with $\ef=1000$ reaches \fTenth in \fTenthMs\,ms, against \auTenth in \auTenthMs\,ms for the planner. At 19\% access the two trade places: FAISS reaches \fNine in \fNineMs\,ms and the planner \auNine in \auNineMs\,ms. With a larger beam ours would close that recall gap at higher latency, so we regard the two as equivalent there (\cref{fig:faiss}).
+
+Memory is also similar. The FAISS 8-bit index is \fMB\,MB; ours is \totalMB\,MB including the 1-bit sketch and permissions. The reduction from the \ffMB\,MB full-precision index comes from 8-bit storage, not from Rust. Our build is faster, \buildS\,s against \fBuild\,s with 14 threads each on an otherwise idle machine. Recall at full access is about the same for both, so the faster build does not come from a worse graph.
+
+\subsection{Stress test}
+Thirteen threads search at random as 100,000 users while one thread grants and removes groups, then searches as the affected user. Over 60 seconds the system served \searches searches (\qps per second), with median latency \stFifty\,ms, 99th percentile \stNN\,ms and 99.9th percentile \stNNN\,ms. Of \checked results, \leaks were forbidden. Across \revs revocations, \stale later results relied on the removed permission.
+
+That check uses the same access function as the search, so it can find a path that skips the function but not a mistake inside it. A separate test therefore compares the function with a plain set-based version that shares no code, on 1,000 random user and document configurations. They agree on all of them. Testing cannot prove absence of leaks, and we make no formal claim.
+
+\section{Limitations}
+Permissions are synthetic; real ones have nesting, exceptions, and different correlations. The index is built once, and documents are not added or removed during the test, although permissions are. All timings come from one laptop. We compare with one library; ACORN, PathFinder and Honeybee were not run. Finally, result lists are not the only channel: counts, timing, and generated text may still reveal that a hidden document exists.
+
+\section{Conclusion}
+Filtering after retrieval hurts the people with the least access, and the failure looks like an empty shelf instead of an error. Counting what a user can read costs almost nothing and is enough to choose a strategy that holds up at every access level. Where most users can read most documents, an existing library does just as well.
+
+\disclosure
+\bibliographystyle{unsrtnat}\bibliography{refs}
+\end{document}
